@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The French Almanac v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #18211e; --forest: #1e3d30; --moss: #2d5c42; --sage: #4a8060;
+  --mist: #8ab5a0; --parchment: #f4efe4; --parchment-2: #ede5d4;
+  --parchment-3: #e2d8c4; --gold: #b8924a; --gold-light: #d4b06a;
+  --white: #fdfaf5; --red: #8b2020; --amber: #b86020; --green: #2d6a3a;
+  --blue-grey: #4a6878;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Outfit', sans-serif; background: var(--parchment); color: var(--ink); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+/* HEADER */
+header { background: var(--forest); height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; border-bottom: 2px solid var(--gold); flex-shrink: 0; position: relative; overflow: hidden; }
+header::before { content:''; position:absolute; inset:0; background: repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(255,255,255,.02) 60px,rgba(255,255,255,.02) 61px); pointer-events:none; }
+.logo { display:flex; align-items:center; gap:14px; }
+.logo-emblem { width:34px; height:34px; border:1.5px solid var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.logo-wordmark { display:flex; flex-direction:column; line-height:1; }
+.logo-wordmark .the { font-size:9px; font-weight:500; text-transform:uppercase; letter-spacing:.22em; color:var(--gold-light); }
+.logo-wordmark .main { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:var(--parchment); letter-spacing:.04em; }
+.header-right { display:flex; align-items:center; gap:12px; }
+.ecmwf-badge { display:flex; align-items:center; gap:7px; font-size:11px; color:rgba(244,239,228,.7); border:1px solid rgba(255,255,255,.12); border-radius:4px; padding:5px 10px; }
+.live-dot { width:6px; height:6px; background:#4ade80; border-radius:50%; animation:blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.hdr-select { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.15); border-radius:4px; color:var(--parchment); font-family:'Outfit',sans-serif; font-size:12px; padding:5px 10px; outline:none; cursor:pointer; }
+
+/* LAYOUT */
+.shell { display:flex; flex:1; overflow:hidden; }
+
+/* SIDEBAR */
+.sidebar { width:272px; background:var(--forest); border-right:1px solid rgba(255,255,255,.07); display:flex; flex-direction:column; overflow-y:auto; flex-shrink:0; }
+.sidebar::-webkit-scrollbar { width:4px; }
+.sidebar::-webkit-scrollbar-thumb { background:rgba(255,255,255,.1); }
+.s-sec { padding:15px 17px; border-bottom:1px solid rgba(255,255,255,.06); }
+.s-lbl { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--sage); margin-bottom:10px; }
+
+.farm-card { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:8px; padding:12px; }
+.farm-title { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:600; color:var(--parchment); margin-bottom:3px; }
+.farm-sub { font-size:11px; color:var(--mist); line-height:1.65; }
+.crop-pills { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+.pill { font-size:10px; padding:3px 9px; border-radius:3px; background:rgba(74,128,96,.2); border:1px solid rgba(74,128,96,.3); color:var(--mist); cursor:pointer; transition:all .15s; }
+.pill:hover,.pill.active { background:var(--moss); color:var(--parchment); border-color:var(--sage); }
+
+/* Forecast */
+.fc-row { display:flex; gap:5px; }
+.fc-day { flex:1; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius:6px; padding:8px 4px; text-align:center; }
+.fc-day .dn { font-size:9px; color:var(--mist); text-transform:uppercase; letter-spacing:.05em; }
+.fc-day .di { font-size:16px; margin:3px 0; }
+.fc-day .dt { font-size:11px; color:var(--parchment); font-weight:500; }
+.fc-day .dr { font-size:9px; color:#7ec8e3; margin-top:1px; }
+.fc-day.alert { border-color:rgba(184,146,74,.4); background:rgba(184,146,74,.07); }
+
+/* Gate panel */
+.gates { display:flex; flex-direction:column; gap:6px; }
+.gate { display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:7px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); }
+.gate-icon { font-size:15px; flex-shrink:0; }
+.gate-content { flex:1; }
+.gate-name { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; }
+.gate-detail { font-size:10px; color:var(--mist); margin-top:2px; line-height:1.4; }
+.gate-status { font-size:10px; font-weight:600; padding:2px 8px; border-radius:10px; flex-shrink:0; }
+.gate.open .gate-name { color:#6bcf7f; }
+.gate.open .gate-status { background:rgba(39,174,96,.15); color:#6bcf7f; }
+.gate.warn .gate-name { color:#fbbf60; }
+.gate.warn .gate-status { background:rgba(230,126,34,.15); color:#fbbf60; }
+.gate.closed .gate-name { color:#f87171; }
+.gate.closed .gate-status { background:rgba(139,32,32,.15); color:#f87171; }
+
+/* GDD meter */
+.gdd-meter { margin-top:3px; }
+.gdd-row { display:flex; justify-content:space-between; font-size:10px; color:var(--mist); margin-bottom:4px; }
+.gdd-row span:last-child { color:var(--gold-light); font-weight:500; }
+.gdd-track { height:5px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; }
+.gdd-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--sage),var(--gold-light)); transition:width 1s ease; }
+
+/* CAP bars */
+.cap-row { margin-bottom:9px; }
+.cap-row:last-child { margin-bottom:0; }
+.cap-head { display:flex; justify-content:space-between; font-size:10px; color:var(--mist); margin-bottom:4px; }
+.cap-head span:last-child { color:var(--gold-light); font-weight:500; }
+.cap-track { height:5px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; }
+.cap-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--sage),var(--gold-light)); }
+
+/* Sources */
+.source-list { display:flex; flex-direction:column; gap:5px; }
+.src-chip { font-size:10px; color:var(--mist); padding:5px 8px; border-radius:4px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); display:flex; align-items:center; gap:6px; cursor:pointer; transition:all .15s; text-decoration:none; }
+.src-chip:hover { background:rgba(74,128,96,.2); color:var(--parchment); }
+.src-dot { width:5px; height:5px; border-radius:50%; background:var(--sage); flex-shrink:0; }
+
+/* CHAT */
+.chat { flex:1; display:flex; flex-direction:column; background:var(--parchment); overflow:hidden; }
+.chat-hdr { background:var(--white); border-bottom:1px solid var(--parchment-3); padding:13px 26px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.ch-title { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--forest); }
+.ch-sub { font-size:11px; color:#888; margin-top:1px; }
+.crop-sel { display:flex; gap:6px; }
+.crop-btn { font-size:11px; padding:5px 12px; border-radius:4px; border:1px solid var(--parchment-3); background:var(--parchment); color:#666; cursor:pointer; transition:all .15s; font-family:'Outfit',sans-serif; }
+.crop-btn:hover { background:var(--forest); color:var(--parchment); border-color:var(--forest); }
+.crop-btn.active { background:var(--forest); color:var(--gold-light); border-color:var(--forest); }
+
+/* Messages */
+.msgs { flex:1; overflow-y:auto; padding:22px 26px; display:flex; flex-direction:column; gap:17px; scroll-behavior:smooth; }
+.msgs::-webkit-scrollbar { width:5px; }
+.msgs::-webkit-scrollbar-thumb { background:var(--parchment-3); border-radius:3px; }
+.msg { display:flex; gap:11px; animation:rise .3s ease forwards; opacity:0; }
+.msg.user { flex-direction:row-reverse; }
+@keyframes rise { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.av { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:600; }
+.av.ai { background:var(--forest); border:1.5px solid var(--gold); color:var(--gold-light); }
+.av.user { background:var(--gold); color:var(--forest); border:1.5px solid var(--gold-light); }
+.bubble { max-width:76%; padding:13px 17px; border-radius:12px; font-size:13.5px; line-height:1.7; }
+.msg.ai .bubble { background:var(--white); border:1px solid var(--parchment-3); border-top-left-radius:3px; color:var(--ink); box-shadow:0 1px 8px rgba(0,0,0,.05); }
+.msg.user .bubble { background:var(--forest); color:var(--parchment); border-top-right-radius:3px; }
+
+/* Verdict banner */
+.verdict { border-radius:8px; padding:11px 14px; display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:13px; font-weight:500; }
+.verdict.go { background:rgba(45,106,58,.1); border:1.5px solid rgba(45,106,58,.3); color:var(--green); }
+.verdict.wait { background:rgba(184,96,32,.1); border:1.5px solid rgba(184,96,32,.3); color:var(--amber); }
+.verdict.risky { background:rgba(139,32,32,.1); border:1.5px solid rgba(139,32,32,.3); color:var(--red); }
+.verdict.borderline { background:rgba(74,104,120,.1); border:1.5px solid rgba(74,104,120,.3); color:var(--blue-grey); }
+.verdict-icon { font-size:20px; flex-shrink:0; }
+
+/* Gate cards in bubble */
+.gate-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin:10px 0; }
+.gc { border-radius:7px; padding:10px 11px; border:1px solid; font-size:12px; }
+.gc.open { background:rgba(45,106,58,.07); border-color:rgba(45,106,58,.25); }
+.gc.warn { background:rgba(184,96,32,.07); border-color:rgba(184,96,32,.25); }
+.gc.closed { background:rgba(139,32,32,.07); border-color:rgba(139,32,32,.25); }
+.gc-lbl { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
+.gc.open .gc-lbl { color:var(--green); }
+.gc.warn .gc-lbl { color:var(--amber); }
+.gc.closed .gc-lbl { color:var(--red); }
+.gc-val { font-weight:600; font-size:13px; }
+.gc.open .gc-val { color:var(--green); }
+.gc.warn .gc-val { color:var(--amber); }
+.gc.closed .gc-val { color:var(--red); }
+.gc-note { font-size:10px; color:#666; margin-top:4px; line-height:1.4; }
+
+/* Data table */
+.tbox { margin-top:10px; background:rgba(30,61,48,.06); border:1px solid rgba(30,61,48,.15); border-radius:8px; padding:11px 14px; font-size:12px; color:#444; }
+.tbox-head { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--moss); margin-bottom:7px; display:flex; align-items:center; gap:6px; }
+.tbox-row { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid rgba(0,0,0,.05); }
+.tbox-row:last-child { border:none; }
+.tbox-key { color:#555; }
+.tbox-val { font-weight:500; color:var(--forest); text-align:right; max-width:55%; }
+
+/* GDD progress in bubble */
+.gdd-bubble { margin-top:10px; background:rgba(184,146,74,.05); border:1px solid rgba(184,146,74,.2); border-radius:8px; padding:11px 14px; }
+.gdd-bhead { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--gold); margin-bottom:9px; }
+.gdd-stage { display:flex; align-items:center; gap:10px; margin-bottom:7px; }
+.gdd-stage:last-child { margin-bottom:0; }
+.gdd-stage-name { font-size:11px; color:#555; width:160px; flex-shrink:0; }
+.gdd-bar-wrap { flex:1; height:6px; background:rgba(0,0,0,.08); border-radius:3px; overflow:hidden; }
+.gdd-bar-fill { height:100%; border-radius:3px; }
+.gdd-bar-fill.done { background:var(--sage); }
+.gdd-bar-fill.current { background:var(--gold); }
+.gdd-bar-fill.future { background:rgba(0,0,0,.1); }
+.gdd-stage-val { font-size:10px; font-weight:600; color:var(--forest); width:55px; text-align:right; flex-shrink:0; }
+
+/* Citation */
+.cite { margin-top:9px; font-size:10.5px; color:#999; display:flex; flex-wrap:wrap; gap:5px; }
+.cite-tag { background:rgba(0,0,0,.04); border:1px solid rgba(0,0,0,.08); border-radius:3px; padding:2px 7px; color:var(--blue-grey); }
+
+/* Typing */
+.typing-wrap { display:flex; gap:11px; animation:rise .2s ease forwards; }
+.typing-bubble { background:var(--white); border:1px solid var(--parchment-3); border-radius:12px; border-top-left-radius:3px; padding:13px 18px; display:flex; gap:5px; align-items:center; box-shadow:0 1px 8px rgba(0,0,0,.05); }
+.td { width:7px; height:7px; border-radius:50%; background:var(--sage); animation:tdot 1.2s infinite; }
+.td:nth-child(2){animation-delay:.2s} .td:nth-child(3){animation-delay:.4s}
+@keyframes tdot { 0%,60%,100%{transform:translateY(0);opacity:.4} 30%{transform:translateY(-5px);opacity:1} }
+
+/* Input */
+.input-zone { background:var(--white); border-top:1px solid var(--parchment-3); padding:13px 26px 17px; flex-shrink:0; }
+.quick-row { display:flex; gap:7px; margin-bottom:10px; overflow-x:auto; padding-bottom:2px; }
+.quick-row::-webkit-scrollbar { height:3px; }
+.quick-row::-webkit-scrollbar-thumb { background:var(--parchment-3); }
+.qb { white-space:nowrap; font-size:11px; padding:5px 12px; border-radius:20px; border:1px solid var(--parchment-3); background:var(--parchment); color:#666; cursor:pointer; transition:all .15s; font-family:'Outfit',sans-serif; flex-shrink:0; }
+.qb:hover { background:var(--forest); color:var(--parchment); border-color:var(--forest); transform:translateY(-1px); }
+.input-row { display:flex; gap:9px; align-items:flex-end; }
+.inp { flex:1; background:var(--parchment); border:1.5px solid var(--parchment-3); border-radius:8px; padding:11px 15px; font-family:'Outfit',sans-serif; font-size:13.5px; color:var(--ink); resize:none; outline:none; min-height:46px; max-height:110px; transition:border-color .2s; line-height:1.5; }
+.inp:focus { border-color:var(--moss); background:var(--white); }
+.inp::placeholder { color:#aaa; }
+.send { width:46px; height:46px; background:var(--forest); border:none; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0; }
+.send:hover { background:var(--moss); transform:scale(1.05); }
+.send svg { width:17px; height:17px; fill:var(--parchment); }
+.disclaimer { margin-top:8px; font-size:10px; color:#bbb; text-align:center; }
+.disclaimer a { color:var(--sage); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-emblem">🌾</div>
+    <div class="logo-wordmark">
+      <span class="the">The</span>
+      <span class="main">French Almanac</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="ecmwf-badge"><div class="live-dot"></div>ECMWF · updated 1h ago</div>
+    <select class="hdr-select" id="regionSel" onchange="onRegionChange()">
+      <option value="beauce">Beauce — Eure-et-Loir</option>
+      <option value="champagne">Champagne — Marne</option>
+      <option value="bretagne">Brittany — Finistère</option>
+      <option value="aquitaine">Nouvelle-Aquitaine — Gironde</option>
+      <option value="nord">Nord-Picardie</option>
+      <option value="alsace">Alsace</option>
+    </select>
+    <!-- Simulated soil inputs -->
+    <select class="hdr-select" id="soilTempSel" onchange="onConditionChange()" title="Current soil temp at 5cm">
+      <option value="4">Soil 4°C</option>
+      <option value="7">Soil 7°C</option>
+      <option value="10" selected>Soil 10°C</option>
+      <option value="13">Soil 13°C</option>
+      <option value="16">Soil 16°C</option>
+    </select>
+    <select class="hdr-select" id="moistureSel" onchange="onConditionChange()" title="Soil moisture % field capacity">
+      <option value="35">Soil 35% FC (dry)</option>
+      <option value="55">Soil 55% FC</option>
+      <option value="70" selected>Soil 70% FC</option>
+      <option value="88">Soil 88% FC (wet)</option>
+      <option value="96">Soil 96% FC (waterlogged)</option>
+    </select>
+  </div>
+</header>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+  <div class="s-sec">
+    <div class="s-lbl">Farm</div>
+    <div class="farm-card">
+      <div class="farm-title">Ferme Dupont</div>
+      <div class="farm-sub" id="farmDetail">Eure-et-Loir · 185 ha<br>Clay-limestone · Moderate drainage</div>
+      <div class="crop-pills">
+        <span class="pill active" onclick="selectPill(this,'wheat')">Soft Wheat</span>
+        <span class="pill" onclick="selectPill(this,'colza')">Rapeseed</span>
+        <span class="pill" onclick="selectPill(this,'barley')">Spring Barley</span>
+        <span class="pill" onclick="selectPill(this,'maize')">Maize</span>
+        <span class="pill" onclick="selectPill(this,'sunflower')">Sunflower</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="s-sec">
+    <div class="s-lbl">5-Day Forecast</div>
+    <div class="fc-row">
+      <div class="fc-day"><div class="dn">Tue</div><div class="di">⛅</div><div class="dt">13°</div><div class="dr">18%</div></div>
+      <div class="fc-day"><div class="dn">Wed</div><div class="di">🌤</div><div class="dt">15°</div><div class="dr">9%</div></div>
+      <div class="fc-day alert"><div class="dn">Thu</div><div class="di">🌧</div><div class="dt">9°</div><div class="dr">74%</div></div>
+      <div class="fc-day"><div class="dn">Fri</div><div class="di">🌦</div><div class="dt">11°</div><div class="dr">38%</div></div>
+      <div class="fc-day"><div class="dn">Sat</div><div class="di">☀️</div><div class="dt">17°</div><div class="dr">5%</div></div>
+    </div>
+  </div>
+
+  <div class="s-sec">
+    <div class="s-lbl">Three-Gate Status</div>
+    <div class="gates" id="gatePanel"><!-- filled by JS --></div>
+  </div>
+
+  <div class="s-sec">
+    <div class="s-lbl">GDD Accumulation — Season</div>
+    <div class="gdd-meter">
+      <div class="gdd-row"><span id="gddLabel">Soft Wheat progress</span><span id="gddPct">—</span></div>
+      <div class="gdd-track"><div class="gdd-fill" id="gddBar" style="width:0%"></div></div>
+      <div style="margin-top:7px;font-size:10px;color:var(--mist)" id="gddNote">—</div>
+    </div>
+  </div>
+
+  <div class="s-sec">
+    <div class="s-lbl">CAP 2025 Compliance</div>
+    <div class="cap-row"><div class="cap-head"><span>GAEC7 Rotation</span><span>✓ Compliant</span></div><div class="cap-track"><div class="cap-fill" style="width:100%"></div></div></div>
+    <div class="cap-row"><div class="cap-head"><span>N1 Fertilisation</span><span>78%</span></div><div class="cap-track"><div class="cap-fill" style="width:78%"></div></div></div>
+    <div class="cap-row"><div class="cap-head"><span>Soil Cover (GAEC6)</span><span>100%</span></div><div class="cap-track"><div class="cap-fill" style="width:100%"></div></div></div>
+    <div class="cap-row"><div class="cap-head"><span>Non-Productive (4%)</span><span>3.8%</span></div><div class="cap-track"><div class="cap-fill" style="width:95%"></div></div></div>
+    <div class="cap-row"><div class="cap-head"><span>HVE Audit</span><span>55%</span></div><div class="cap-track"><div class="cap-fill" style="width:55%"></div></div></div>
+  </div>
+
+  <div class="s-sec">
+    <div class="s-lbl">Data Sources</div>
+    <div class="source-list">
+      <a class="src-chip" href="https://agreste.agriculture.gouv.fr/" target="_blank"><div class="src-dot"></div>AGRESTE — Agricultural Statistics</a>
+      <a class="src-chip" href="https://climatik.inrae.fr/" target="_blank"><div class="src-dot"></div>INRAE CLIMATIK — GDD / ETP</a>
+      <a class="src-chip" href="https://www.arvalis.fr/" target="_blank"><div class="src-dot"></div>Arvalis — Crop Thresholds</a>
+      <a class="src-chip" href="https://www.terresinovia.fr/" target="_blank"><div class="src-dot"></div>Terres Inovia — Oilseed R&D</a>
+      <a class="src-chip" href="https://stics.inrae.fr/" target="_blank"><div class="src-dot"></div>INRAE STICS Crop Model</a>
+      <a class="src-chip" href="https://cds.climate.copernicus.eu/" target="_blank"><div class="src-dot"></div>ERA5-Land — Soil Moisture</a>
+      <a class="src-chip" href="https://soilgrids.org/" target="_blank"><div class="src-dot"></div>ISRIC SoilGrids — Field Capacity</a>
+      <a class="src-chip" href="https://www.nature.com/articles/s41467-024-54536-z" target="_blank"><div class="src-dot"></div>Nature Comms — Cover Crop Meta-analysis</a>
+      <a class="src-chip" href="https://www.inrae.fr/en/news/protect-crops-increasing-plant-diversity-agricultural-areas" target="_blank"><div class="src-dot"></div>INRAE — Crop Diversity Assessment</a>
+      <a class="src-chip" href="https://agriculture.gouv.fr/haute-valeur-environnementale-hve" target="_blank"><div class="src-dot"></div>HVE Certification — MAAF</a>
+      <a class="src-chip" href="https://agriculture.ec.europa.eu/cap-my-country/cap-strategic-plans/france_en" target="_blank"><div class="src-dot"></div>CAP 2023–2027 France</a>
+      <a class="src-chip" href="https://en.wikipedia.org/wiki/Growing_degree-day" target="_blank"><div class="src-dot"></div>GDD Method — Wikipedia / Nature</a>
+    </div>
+  </div>
+
+</aside>
+
+<!-- CHAT -->
+<div class="chat">
+  <div class="chat-hdr">
+    <div>
+      <div class="ch-title">Planning Advisor</div>
+      <div class="ch-sub">Three-Gate Engine · GDD · Vernalisation · Rotation Scoring · Cover Crops · No-Till Roadmap · CAP 2023–2027</div>
+    </div>
+    <div class="crop-sel">
+      <button class="crop-btn active" onclick="setCrop(this,'wheat')">Wheat</button>
+      <button class="crop-btn" onclick="setCrop(this,'colza')">Rapeseed</button>
+      <button class="crop-btn" onclick="setCrop(this,'barley')">Barley</button>
+      <button class="crop-btn" onclick="setCrop(this,'maize')">Maize</button>
+      <button class="crop-btn" onclick="setCrop(this,'sunflower')">Sunflower</button>
+    </div>
+  </div>
+
+  <div class="msgs" id="msgs">
+    <div class="msg ai">
+      <div class="av ai">FA</div>
+      <div class="bubble">
+        <strong>Good morning!</strong> I'm your French Almanac Planning Advisor for <em>Ferme Dupont, Eure-et-Loir</em>.<br><br>
+        I run a <strong>three-gate sowing engine</strong> (thermal · moisture · calendar), a <strong>rotation scoring engine</strong> (0–100 with incompatibility checks), a <strong>cover crop advisor</strong>, and a <strong>no-till transition roadmap</strong>.<br><br>
+        Today's quick assessment: <strong>Soft Wheat</strong> at current soil temp 10°C and 70% FC — <span style="color:var(--amber);font-weight:600;">Gates 1 and 2 open, Gate 3 check needed.</span> Your current Beauce rotation scores <strong>~65/100</strong> — ask me how to reach 80+.<br><br>
+        Use header dropdowns to simulate conditions. Ask me anything about sowing, rotation, cover crops, or CAP compliance.
+      </div>
+    </div>
+  </div>
+
+  <div class="input-zone">
+    <div class="quick-row">
+      <button class="qb" onclick="qs(this)">🌡️ Should I sow wheat now?</button>
+      <button class="qb" onclick="qs(this)">📊 Show GDD stages for rapeseed</button>
+      <button class="qb" onclick="qs(this)">💧 What soil moisture do I need to sow maize?</button>
+      <button class="qb" onclick="qs(this)">❄️ Vernalisation check for winter barley</button>
+      <button class="qb" onclick="qs(this)">🔄 Score my rotation for this region</button>
+      <button class="qb" onclick="qs(this)">🌾 What should I plant after wheat?</button>
+      <button class="qb" onclick="qs(this)">🌿 Recommend a cover crop mix</button>
+      <button class="qb" onclick="qs(this)">🚜 How do I start no-till transition?</button>
+      <button class="qb" onclick="qs(this)">☀️ How does photoperiod affect wheat heading?</button>
+      <button class="qb" onclick="qs(this)">📋 Upcoming CAP deadlines</button>
+    </div>
+    <div class="input-row">
+      <textarea id="inp" class="inp" rows="1"
+        placeholder="Ask about sowing conditions, GDD stages, moisture thresholds, vernalisation, photoperiod, CAP compliance…"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="disclaimer">
+      Data: <a href="https://www.arvalis.fr/" target="_blank">Arvalis</a> · <a href="https://stics.inrae.fr/" target="_blank">INRAE STICS</a> · <a href="https://climatik.inrae.fr/" target="_blank">CLIMATIK</a> · <a href="https://cds.climate.copernicus.eu/" target="_blank">ERA5-Land</a> · <a href="https://en.wikipedia.org/wiki/Growing_degree-day" target="_blank">GDD methods</a> · <a href="https://agriculture.ec.europa.eu/cap-my-country/cap-strategic-plans/france_en" target="_blank">CAP 2023–2027</a> — Farmer remains decision-maker. Confirm with your agronomist.
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// KNOWLEDGE BASE v3 — full three-gate + GDD + moisture + vernalisation
+// ══════════════════════════════════════════════════════
+
+const KB = {
+  crops: {
+    wheat: {
+      en: 'Soft Wheat', emoji: '🌾',
+      sow_temp_min: 3, sow_temp_opt: '10–15',
+      tbase: 4.5, topt: 25.0, tupper: 35.0,
+      sow_window: 'Oct 1 – Oct 20',
+      frost_hardened: -15, frost_heading: -2,
+      moisture_min_pct: 60, moisture_max_pct: 85,
+      vern_days: 40, vern_temp_range: '0–10°C',
+      photoperiod_critical_h: 14,
+      photoperiod_note: 'Long-day plant — flowering delays 1–3d per hour below 14h daylength during BBCH 30–39',
+      gdd_stages: [
+        { name: 'Sowing → Emergence', range: '90–120 GDD' },
+        { name: 'Emergence → Tillering', range: '300–400 GDD' },
+        { name: 'Tillering → Stem elong. (BBCH 30)', range: '400–600 GDD' },
+        { name: 'BBCH 30 → Heading (BBCH 55)', range: '500–700 GDD' },
+        { name: 'Heading → Anthesis', range: '100–150 GDD' },
+        { name: 'Anthesis → Maturity', range: '600–800 GDD' },
+      ],
+      total_gdd: '2000–2400', bbch_now: 32,
+      region_yield: '7.2 t/ha (Beauce, AGRESTE 2023)',
+      spray_max_wind: 5,
+      sources: ['Arvalis', 'INRAE STICS', 'Nature Sci Reports 2024'],
+    },
+    colza: {
+      en: 'Winter Rapeseed', emoji: '🌼',
+      sow_temp_min: 8, sow_temp_opt: '15–20',
+      tbase: 5.0, topt: 20.0, tupper: 30.0,
+      sow_window: 'Aug 20 – Sep 10',
+      frost_rosette: -8, frost_flowering: -3,
+      moisture_min_pct: 55, moisture_max_pct: 80,
+      vern_days: 50, vern_temp_range: '0–12°C',
+      vern_note: 'Must reach BBCH 18 (8-leaf stage) BEFORE winter to vernalise correctly',
+      photoperiod_critical_h: 12,
+      photoperiod_note: 'Bolting triggered by daylength > 12h during BBCH 30–39',
+      gdd_stages: [
+        { name: 'Sowing → Emergence', range: '80–120 GDD' },
+        { name: 'Emergence → Rosette (BBCH 18)', range: '200–400 GDD' },
+        { name: 'Rosette → Bolting (spring)', range: '1000–1200 GDD' },
+        { name: 'Bolting → Flowering', range: '300–400 GDD' },
+        { name: 'Flowering → Pod fill', range: '300–500 GDD' },
+        { name: 'Pod fill → Harvest', range: '400–600 GDD' },
+      ],
+      total_gdd: '2500–3000', bbch_now: 52,
+      region_yield: '3.6 t/ha (Beauce, AGRESTE 2023)',
+      spray_max_wind: 5,
+      sources: ['Terres Inovia', 'INRAE', 'BBCH colza phenol. model'],
+    },
+    barley: {
+      en: 'Spring Barley', emoji: '🌱',
+      sow_temp_min: 5, sow_temp_opt: '10–15',
+      tbase: 4.5, topt: 22.0, tupper: 30.0,
+      sow_window: 'Feb 15 – Mar 31',
+      frost_hardened: -12, frost_heading: -2,
+      moisture_min_pct: 60, moisture_max_pct: 85,
+      vern_days: null,
+      photoperiod_critical_h: 12,
+      photoperiod_note: 'Heading triggered by daylength > 12h during BBCH 20–30',
+      gdd_stages: [
+        { name: 'Sowing → Emergence', range: '80–100 GDD' },
+        { name: 'Emergence → Tillering', range: '250–350 GDD' },
+        { name: 'Tillering → Stem elong.', range: '350–500 GDD' },
+        { name: 'Stem elong. → Heading', range: '400–600 GDD' },
+        { name: 'Heading → Maturity', range: '500–700 GDD' },
+      ],
+      total_gdd: '1800–2200', bbch_now: null,
+      region_yield: '5.8 t/ha (Beauce, AGRESTE 2023)',
+      spray_max_wind: 5,
+      sources: ['Arvalis', 'INRAE STICS'],
+    },
+    maize: {
+      en: 'Maize', emoji: '🌽',
+      sow_temp_min: 10, sow_temp_opt: '12–14',
+      tbase: 10.0, topt: 34.0, tupper: 44.0,
+      sow_window: 'Apr 15 – May 15',
+      frost_seedling: 0,
+      moisture_min_pct: 65, moisture_max_pct: 90,
+      vern_days: null,
+      photoperiod_critical_h: null,
+      photoperiod_note: 'Photoperiod insensitive — thermal time alone drives development',
+      gdd_stages: [
+        { name: 'Sowing → Emergence', range: '90–110 GDD' },
+        { name: 'Emergence → V6 (6 leaves)', range: '180–220 GDD' },
+        { name: 'V6 → Tasseling (VT)', range: '400–500 GDD' },
+        { name: 'Tasseling → Silking (R1)', range: '50–80 GDD' },
+        { name: 'Silking → Maturity (R6)', range: '800–1000 GDD' },
+      ],
+      total_gdd: '1500–2000', bbch_now: null,
+      region_yield: '9.5 t/ha (Beauce, AGRESTE 2023)',
+      spray_max_wind: 5,
+      sources: ['Arvalis', 'DSSAT maize model', 'INRAE STICS'],
+    },
+    sunflower: {
+      en: 'Sunflower', emoji: '🌻',
+      sow_temp_min: 8, sow_temp_opt: '10–12',
+      tbase: 6.0, topt: 28.0, tupper: 38.0,
+      sow_window: 'Apr 1 – May 1',
+      frost_emergence: -2,
+      moisture_min_pct: 55, moisture_max_pct: 85,
+      vern_days: null,
+      photoperiod_critical_h: null,
+      photoperiod_note: 'Facultative short-day plant — minimal photoperiod sensitivity under France latitudes',
+      gdd_stages: [
+        { name: 'Sowing → Emergence', range: '70–100 GDD' },
+        { name: 'Emergence → Budding', range: '400–500 GDD' },
+        { name: 'Budding → Flowering', range: '200–300 GDD' },
+        { name: 'Flowering → Maturity', range: '500–700 GDD' },
+      ],
+      total_gdd: '1200–1600', bbch_now: null,
+      region_yield: '2.8 t/ha (Beauce, AGRESTE 2023)',
+      spray_max_wind: 5,
+      sources: ['Terres Inovia', 'INRAE CLIMATIK'],
+    }
+  },
+
+  regions: {
+    beauce:    { name: 'Beauce — Eure-et-Loir',     soil: 'Clay-limestone', drainage: 'moderate',          lat: 48.2, micro: 'Deep loam, continental, high GDD, frost risk' },
+    champagne: { name: 'Champagne — Marne',           soil: 'Chalk / silt loam', drainage: 'good',           lat: 49.0, micro: 'Shallow chalk, low water reserve, spring frost risk' },
+    bretagne:  { name: 'Brittany — Finistère',        soil: 'Clay-loam',     drainage: 'variable',           lat: 48.1, micro: 'Atlantic humid, high leaching risk, limited GDD' },
+    aquitaine: { name: 'Nouvelle-Aquitaine — Gironde',soil: 'Sandy-loam',    drainage: 'good to excessive',  lat: 44.8, micro: 'Mild Atlantic, maize belt, drought risk' },
+    nord:      { name: 'Nord-Picardie',               soil: 'Heavy clay-loam',drainage: 'high rainfall',     lat: 50.5, micro: 'Sugar beet belt, wet, compaction risk' },
+    alsace:    { name: 'Alsace',                      soil: 'Rhine alluvial', drainage: 'good',               lat: 48.6, micro: 'Semi-continental, warm summers, early spring' },
+  },
+
+  // DOY sowing windows by region × crop
+  doy_windows: {
+    beauce:    { wheat:[270,300], colza:[225,250], barley:[45,75],  maize:[115,135], sunflower:[100,125] },
+    champagne: { wheat:[268,295], colza:[225,248], barley:[50,80],  maize:[118,138], sunflower:[100,120] },
+    bretagne:  { wheat:[275,310], colza:[230,258], barley:[40,70],  maize:[105,130], sunflower:[100,120] },
+    aquitaine: { wheat:[285,315], colza:[235,260], barley:[50,80],  maize:[100,125], sunflower:[95,120]  },
+    nord:      { wheat:[268,298], colza:[220,245], barley:[55,85],  maize:[120,140], sunflower:[100,120] },
+    alsace:    { wheat:[265,295], colza:[220,248], barley:[50,80],  maize:[110,130], sunflower:[100,120] },
+  },
+
+  soil_moisture: {
+    ideal: { wheat:'60–80% FC', colza:'55–75% FC', barley:'60–80% FC', maize:'65–85% FC', sunflower:'55–70% FC' },
+    too_wet: { 'clay-limestone':90, 'clay-loam':90, 'chalk / silt loam':85, 'sandy-loam':95, 'heavy clay-loam':88, 'rhine alluvial':87 },
+  },
+
+  spray: { max_wind_ms:5, max_wind_beaufort:3, buffer_cmr_m:20, buffer_field_m:5, buffer_field_drift_m:3 },
+
+  daylength: {
+    48.2: { 3:11.3, 4:13.0, 5:14.7 },
+    49.0: { 3:11.2, 4:13.0, 5:14.7 },
+    48.1: { 3:11.3, 4:13.0, 5:14.7 },
+    44.8: { 3:11.5, 4:13.1, 5:14.6 },
+    50.5: { 3:11.1, 4:12.9, 5:14.8 },
+    48.6: { 3:11.3, 4:13.0, 5:14.7 },
+  }
+};
+
+// ══════════════════════════════════════════════════════
+// ROTATION KNOWLEDGE BASE
+// ══════════════════════════════════════════════════════
+const ROT = {
+  // Minimum break years before repeating same crop family
+  break_years: {
+    colza: 3, sunflower: 3, sugar_beet: 4, potato: 4,
+    peas: 2, fababeans: 2, wheat: 1, maize: 1, barley: 1
+  },
+
+  // N credit (kg N/ha) left for following crop
+  n_credit: {
+    peas:'30–50', fababeans:'40–60', soy:'30–50',
+    alfalfa_1yr:'70–100', alfalfa_2yr:'120–160',
+    clover_cover:'40–80', vetch_cover:'50–100', crimson_clover:'60–120'
+  },
+
+  // Incompatible consecutive pairs [preceding, following]
+  never_consecutive: [
+    ['colza','colza'],['sunflower','colza'],['colza','sunflower'],
+    ['sugar_beet','sugar_beet'],['potato','potato']
+  ],
+  caution_within_2yr: [
+    ['wheat','wheat'],['maize','maize'],['barley','wheat'],['peas','fababeans']
+  ],
+
+  // Regional rotation sequences [region]: {label, sequence[]}
+  rotations: {
+    beauce: [
+      { label:'Conventional 3yr', seq:['colza','wheat','barley'], score:45 },
+      { label:'Improved 4yr', seq:['colza','wheat','peas','wheat'], score:65 },
+      { label:'Diversified 6yr', seq:['colza','wheat','barley','maize','wheat','peas'], score:82 },
+    ],
+    champagne: [
+      { label:'Conventional 4yr', seq:['colza','wheat','wheat','sugar_beet'], score:42 },
+      { label:'Improved 5yr', seq:['sugar_beet','wheat','colza','wheat','peas'], score:68 },
+      { label:'Diversified 6yr', seq:['sugar_beet','wheat','colza','wheat','barley','fababeans'], score:80 },
+    ],
+    bretagne: [
+      { label:'Conventional 3yr ⚠️', seq:['maize','maize','wheat'], score:28 },
+      { label:'Improved 4yr', seq:['maize','wheat','peas','maize'], score:62 },
+      { label:'Diversified 5yr', seq:['maize','wheat','peas','maize','barley'], score:76 },
+    ],
+    aquitaine: [
+      { label:'Conventional 3yr', seq:['maize','sunflower','wheat'], score:50 },
+      { label:'Improved 4yr', seq:['maize','sunflower','wheat','peas'], score:70 },
+      { label:'Diversified 5yr', seq:['maize','sunflower','wheat','soy','barley'], score:79 },
+    ],
+    nord: [
+      { label:'Conventional 4yr', seq:['potato','wheat','colza','wheat'], score:48 },
+      { label:'Improved 5yr', seq:['sugar_beet','wheat','colza','fababeans','wheat'], score:71 },
+      { label:'Diversified 6yr', seq:['potato','wheat','colza','wheat','peas','barley'], score:82 },
+    ],
+    alsace: [
+      { label:'Conventional 4yr', seq:['maize','wheat','colza','wheat'], score:52 },
+      { label:'Improved 5yr', seq:['maize','wheat','peas','colza','wheat'], score:72 },
+      { label:'Diversified 6yr', seq:['maize','wheat','peas','colza','wheat','barley'], score:83 },
+    ],
+  },
+
+  // Rotation score rubric (+/-)
+  score_rubric: [
+    { pts:+20, rule:'Legume present in rotation' },
+    { pts:+15, rule:'Winter/spring alternation respected' },
+    { pts:+15, rule:'Brassicaceae break > 3 years' },
+    { pts:+15, rule:'Cereal/non-cereal alternation respected' },
+    { pts:+10, rule:'Cover crop between each main crop' },
+    { pts:+10, rule:'Deep-rooted crop present (compaction break)' },
+    { pts:+5,  rule:'More than 3 different crops' },
+    { pts:-20, rule:'Same crop 2 years in a row (monoculture)' },
+    { pts:-15, rule:'Brassicaceae break < 3 years' },
+    { pts:-10, rule:'No legume in > 4-year history' },
+    { pts:-10, rule:'All cereals — no broadleaf break' },
+    { pts:-5,  rule:'No cover crop used' },
+  ],
+
+  // Cover crop species data
+  cover_crops: {
+    oats:            { fn:'Biomass builder', n_fix:false, sow:'Aug–Sep', kill:'Frost −10°C', biomass:'3–6 t/ha DM' },
+    phacelia:        { fn:'Weed suppressor + pollinator', n_fix:false, sow:'Jul–Sep', kill:'Frost −8°C', biomass:'2–4 t/ha DM' },
+    vetch:           { fn:'N-fixer', n_fix:true, n_kg:'60–120', sow:'Aug–Oct', kill:'Spring cut', biomass:'2–4 t/ha DM' },
+    crimson_clover:  { fn:'N-fixer', n_fix:true, n_kg:'80–150', sow:'Aug–Sep', kill:'Frost −12°C / Feb', biomass:'2–5 t/ha DM' },
+    winter_rye:      { fn:'Biomass + weed suppressor', n_fix:false, sow:'Sep–Oct', kill:'Must destroy Mar–Apr', biomass:'4–8 t/ha DM' },
+    radish:          { fn:'Compaction breaker', n_fix:false, sow:'Aug–Sep', kill:'Frost −6°C', biomass:'1–3 t/ha DM' },
+    buckwheat:       { fn:'P-mobiliser + weed suppressor', n_fix:false, sow:'May–Jul', kill:'Before flowering / frost −2°C', biomass:'2–4 t/ha DM' },
+    fababean_cover:  { fn:'N-fixer (high)', n_fix:true, n_kg:'100–200', sow:'Sep–Oct', kill:'Feb–Mar', biomass:'3–6 t/ha DM' },
+  },
+
+  // Best mixes by slot
+  cover_mixes: {
+    after_wheat_harvest:  'Oats + vetch + radish + phacelia (4 species)',
+    after_colza_harvest:  'Buckwheat + phacelia + sunflower cover',
+    after_maize_harvest:  'Winter rye + hairy vetch + fababean cover',
+    spring_slot:          'Spring vetch + oats + phacelia',
+    full_regen:           '8–10 species cocktail: oats + vetch + radish + phacelia + lentils + sunflower + mustard + buckwheat + fababean + clover',
+  },
+
+  // No-till 5-year roadmap
+  notill_plan: [
+    { yr:'Year 0', title:'Baseline', actions:['Soil test: pH, OM, P, K, Mg, compaction depth','Map compaction + drainage + pH with GPS','Correct pH < 6.0 (last lime pass under plow)','Deep-till once to break subsoil compaction (subsoiler 40–50cm)','Source direct-seeding drill compatible with residues'] },
+    { yr:'Year 1', title:'First transition', actions:['Sow cover crop same day as harvest (oats + radish + phacelia)','No tillage — leave residues after frost-kill','Direct-seed main crop into residues','Expect 5–15% yield reduction — normal in Year 1','Monitor slug pressure: > 4 slugs/trap/night → apply pellets'] },
+    { yr:'Year 2–3', title:'Establishment', actions:['Upgrade cover mix to 5+ species (legume + non-legume)','Reduce N fertiliser by 20–30 kg/ha (legume credit building)','Expand no-till to 50% of area','Manage weed pressure increase with herbicide rotation','Count earthworms — baseline for soil biology tracking'] },
+    { yr:'Year 4–5', title:'Stabilisation', actions:['Full no-till across all fields','Soil OM measurably increasing (confirm with lab test)','N fertilisation reduced 30–50 kg/ha on cereals','Apply for HVE certification','Earthworm population > 1 t/ha — biology rebuilding'] },
+    { yr:'Year 5+', title:'Full regenerative', actions:['Cover crop mixes 8–10 species cocktail','Add agroforestry rows if field geometry allows (N-S orientation, 13m spacing)','Carbon baseline audit + explore carbon credit programme','Measure and report: OC%, biodiversity index, input cost reduction'] },
+  ],
+};
+
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let activeCrop = 'wheat';
+let activeRegion = 'beauce';
+let soilTemp = 10;
+let moisturePct = 70;
+const TODAY_DOY = 69; // March 10, 2026
+
+// ══════════════════════════════════════════════════════
+// THREE-GATE ENGINE
+// ══════════════════════════════════════════════════════
+function runGates(crop, region, soilTempC, moistureFCpct) {
+  const c = KB.crops[crop];
+  const r = KB.regions[region];
+  const win = KB.doy_windows[region][crop];
+  const tooWetKey = r.soil.toLowerCase();
+  const tooWetThresh = KB.soil_moisture.too_wet[tooWetKey] || 88;
+
+  // GATE 1 — THERMAL
+  let g1 = 'open', g1msg = `Soil ${soilTempC}°C ≥ min ${c.sow_temp_min}°C`;
+  if (soilTempC < c.sow_temp_min) {
+    g1 = 'closed';
+    g1msg = `Soil ${soilTempC}°C < min ${c.sow_temp_min}°C — too cold`;
+  } else if (soilTempC < c.sow_temp_min + 2) {
+    g1 = 'warn';
+    g1msg = `Soil ${soilTempC}°C — marginally above minimum (${c.sow_temp_min}°C)`;
+  }
+
+  // GATE 2 — MOISTURE
+  let g2 = 'open', g2msg = `${moistureFCpct}% FC — within ideal range`;
+  if (moistureFCpct < c.moisture_min_pct) {
+    g2 = 'closed';
+    g2msg = `${moistureFCpct}% FC < minimum ${c.moisture_min_pct}% — too dry`;
+  } else if (moistureFCpct > tooWetThresh) {
+    g2 = 'closed';
+    g2msg = `${moistureFCpct}% FC > ${tooWetThresh}% — waterlogged / compaction risk`;
+  } else if (moistureFCpct > c.moisture_max_pct) {
+    g2 = 'warn';
+    g2msg = `${moistureFCpct}% FC — above ideal, monitor drainage`;
+  }
+
+  // GATE 3 — CALENDAR
+  let g3 = 'open', g3msg = `DOY ${TODAY_DOY} within window DOY ${win[0]}–${win[1]}`;
+  if (!win) { g3 = 'warn'; g3msg = 'No DOY window data for this crop/region'; }
+  else if (TODAY_DOY < win[0]) {
+    const days = win[0] - TODAY_DOY;
+    g3 = 'warn';
+    g3msg = `${days} days before optimal window opens (DOY ${win[0]})`;
+  } else if (TODAY_DOY > win[1]) {
+    const days = TODAY_DOY - win[1];
+    g3 = 'closed';
+    g3msg = `${days} days past optimal window (DOY ${win[1]}) — yield penalty risk`;
+  }
+
+  // OVERALL VERDICT
+  const gates = [g1, g2, g3];
+  let verdict, vtext;
+  if (gates.every(g => g === 'open')) { verdict = 'go'; vtext = '✅ All three gates open — conditions are suitable for sowing'; }
+  else if (gates.includes('closed')) { verdict = 'wait'; vtext = '⛔ One or more gates closed — sowing not recommended now'; }
+  else { verdict = 'borderline'; vtext = '⚠️ Borderline conditions — proceed with caution or wait 2–3 days'; }
+
+  return { g1, g1msg, g2, g2msg, g3, g3msg, verdict, vtext };
+}
+
+// ══════════════════════════════════════════════════════
+// GDD CALCULATOR
+// ══════════════════════════════════════════════════════
+function calcGDD(tmax, tmin, tbase) {
+  return Math.max(((tmax + tmin) / 2) - tbase, 0);
+}
+
+// Estimate season GDD from March 10 for a spring crop (simplified from forecast temps)
+function estimateSeasonGDD(crop) {
+  const c = KB.crops[crop];
+  // Simplified: average daily GDD from typical March–July temps for Beauce
+  const avgDailyGDD = { wheat:8, colza:7, barley:8, maize:5, sunflower:6 };
+  const daysSinceSow = { wheat:150, colza:200, barley:24, maize:0, sunflower:0 };
+  const accumulated = (avgDailyGDD[crop] || 7) * (daysSinceSow[crop] || 0);
+  const total = parseInt(c.total_gdd.split('–')[1]);
+  const pct = Math.min(Math.round((accumulated / total) * 100), 100);
+  return { accumulated, total, pct };
+}
+
+// ══════════════════════════════════════════════════════
+// SIDEBAR UPDATER
+// ══════════════════════════════════════════════════════
+function updateSidebar() {
+  const gates = runGates(activeCrop, activeRegion, soilTemp, moisturePct);
+  const statusLabel = { open:'Open', warn:'Marginal', closed:'Closed' };
+  document.getElementById('gatePanel').innerHTML = `
+    <div class="gate ${gates.g1}">
+      <div class="gate-icon">🌡️</div>
+      <div class="gate-content">
+        <div class="gate-name">Thermal Gate</div>
+        <div class="gate-detail">${gates.g1msg}</div>
+      </div>
+      <div class="gate-status">${statusLabel[gates.g1]}</div>
+    </div>
+    <div class="gate ${gates.g2}">
+      <div class="gate-icon">💧</div>
+      <div class="gate-content">
+        <div class="gate-name">Moisture Gate</div>
+        <div class="gate-detail">${gates.g2msg}</div>
+      </div>
+      <div class="gate-status">${statusLabel[gates.g2]}</div>
+    </div>
+    <div class="gate ${gates.g3}">
+      <div class="gate-icon">📅</div>
+      <div class="gate-content">
+        <div class="gate-name">Calendar Gate</div>
+        <div class="gate-detail">${gates.g3msg}</div>
+      </div>
+      <div class="gate-status">${statusLabel[gates.g3]}</div>
+    </div>`;
+
+  const gdd = estimateSeasonGDD(activeCrop);
+  const c = KB.crops[activeCrop];
+  document.getElementById('gddLabel').textContent = `${c.en} — season progress`;
+  document.getElementById('gddPct').textContent = `~${gdd.pct}% complete`;
+  document.getElementById('gddBar').style.width = gdd.pct + '%';
+  document.getElementById('gddNote').textContent = `~${gdd.accumulated} GDD accumulated of ${gdd.total} total (Tbase ${c.tbase}°C)`;
+}
+
+// ══════════════════════════════════════════════════════
+// RESPONSE ENGINE
+// ══════════════════════════════════════════════════════
+function buildSowingResponse(crop, region) {
+  const c = KB.crops[crop];
+  const r = KB.regions[region];
+  const gates = runGates(crop, region, soilTemp, moisturePct);
+  const gdd = estimateSeasonGDD(crop);
+  const win = KB.doy_windows[region][crop];
+  const doyToDate = d => { const dt = new Date(2026,0,d); return dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); };
+
+  return `
+<div class="verdict ${gates.verdict}"><div class="verdict-icon">${gates.verdict==='go'?'✅':gates.verdict==='wait'?'⛔':'⚠️'}</div><strong>${gates.vtext}</strong></div>
+
+Three-gate breakdown for <strong>${c.en}</strong> in <em>${r.name}</em>:<br>
+
+<div class="gate-grid">
+  <div class="gc ${gates.g1}">
+    <div class="gc-lbl">🌡️ Thermal Gate</div>
+    <div class="gc-val">${gates.g1==='open'?'Open':gates.g1==='warn'?'Marginal':'Closed'}</div>
+    <div class="gc-note">Soil ${soilTemp}°C vs. min ${c.sow_temp_min}°C<br>Opt: ${c.sow_temp_opt}°C</div>
+  </div>
+  <div class="gc ${gates.g2}">
+    <div class="gc-lbl">💧 Moisture Gate</div>
+    <div class="gc-val">${gates.g2==='open'?'Open':gates.g2==='warn'?'Marginal':'Closed'}</div>
+    <div class="gc-note">${moisturePct}% field capacity<br>Ideal: ${c.moisture_min_pct}–${c.moisture_max_pct}% FC</div>
+  </div>
+  <div class="gc ${gates.g3}">
+    <div class="gc-lbl">📅 Calendar Gate</div>
+    <div class="gc-val">${gates.g3==='open'?'Open':gates.g3==='warn'?'Marginal':'Closed'}</div>
+    <div class="gc-note">DOY ${TODAY_DOY}<br>Window: ${win?doyToDate(win[0])+' – '+doyToDate(win[1]):'—'}</div>
+  </div>
+</div>
+
+<div class="tbox">
+  <div class="tbox-head">📊 Technical Reference — ${c.en} (${r.name})</div>
+  <div class="tbox-row"><span class="tbox-key">Sowing temp. minimum</span><span class="tbox-val">${c.sow_temp_min}°C</span></div>
+  <div class="tbox-row"><span class="tbox-key">Sowing temp. optimal</span><span class="tbox-val">${c.sow_temp_opt}°C</span></div>
+  <div class="tbox-row"><span class="tbox-key">Soil moisture ideal range</span><span class="tbox-val">${KB.soil_moisture.ideal[crop] || c.moisture_min_pct+'–'+c.moisture_max_pct+'% FC'}</span></div>
+  <div class="tbox-row"><span class="tbox-key">GDD base temp (Tbase)</span><span class="tbox-val">${c.tbase}°C</span></div>
+  <div class="tbox-row"><span class="tbox-key">Total cycle GDD</span><span class="tbox-val">${c.total_gdd} GDD</span></div>
+  ${c.vern_days ? `<div class="tbox-row"><span class="tbox-key">Vernalisation required</span><span class="tbox-val">${c.vern_days} days at ${c.vern_temp_range}</span></div>` : ''}
+  <div class="tbox-row"><span class="tbox-key">Photoperiod sensitivity</span><span class="tbox-val">${c.photoperiod_critical_h ? '>'+c.photoperiod_critical_h+'h daylength required' : 'Low / insensitive'}</span></div>
+  <div class="tbox-row"><span class="tbox-key">Soil type — ${r.name}</span><span class="tbox-val">${r.soil}</span></div>
+  <div class="tbox-row"><span class="tbox-key">Regional yield reference</span><span class="tbox-val">${c.region_yield}</span></div>
+</div>
+<div class="cite">${c.sources.map(s=>`<span class="cite-tag">${s}</span>`).join('')}<span class="cite-tag">ERA5-Land / Copernicus</span><span class="cite-tag">AGRESTE SAA 2023</span></div>`;
+}
+
+function buildGDDResponse(crop) {
+  const c = KB.crops[crop];
+  const gdd = estimateSeasonGDD(crop);
+  const stages = c.gdd_stages;
+  const totalMax = parseInt(c.total_gdd.split('–')[1]);
+  let accum = 0;
+  const stageRows = stages.map(s => {
+    const midVal = parseInt(s.range.split('–')[1]);
+    const stagePct = Math.min(Math.round((midVal / totalMax) * 100), 100);
+    const isDone = gdd.accumulated > accum + midVal;
+    const isCurrent = !isDone && gdd.accumulated > accum;
+    accum += midVal;
+    const cls = isDone ? 'done' : isCurrent ? 'current' : 'future';
+    const pct = isDone ? 100 : isCurrent ? Math.round(((gdd.accumulated - (accum - midVal)) / midVal) * 100) : 0;
+    return `<div class="gdd-stage">
+      <div class="gdd-stage-name">${s.name}</div>
+      <div class="gdd-bar-wrap"><div class="gdd-bar-fill ${cls}" style="width:${pct}%"></div></div>
+      <div class="gdd-stage-val">${s.range}</div>
+    </div>`;
+  }).join('');
+
+  return `GDD stage model for <strong>${c.en}</strong> (Tbase ${c.tbase}°C):<br>
+<div class="gdd-bubble">
+  <div class="gdd-bhead">📈 Cumulative GDD — Sowing to Harvest (~${gdd.accumulated} GDD accumulated this season)</div>
+  ${stageRows}
+</div>
+<div class="tbox" style="margin-top:10px">
+  <div class="tbox-head">🔢 GDD Parameters</div>
+  <div class="tbox-row"><span class="tbox-key">Base temp (Tbase)</span><span class="tbox-val">${c.tbase}°C</span></div>
+  <div class="tbox-row"><span class="tbox-key">Optimal temp (Topt)</span><span class="tbox-val">${c.topt}°C</span></div>
+  <div class="tbox-row"><span class="tbox-key">Upper limit (Tupper)</span><span class="tbox-val">${c.tupper}°C</span></div>
+  <div class="tbox-row"><span class="tbox-key">Total cycle</span><span class="tbox-val">${c.total_gdd} GDD</span></div>
+  <div class="tbox-row"><span class="tbox-key">Formula</span><span class="tbox-val">GDD = max(((Tmax+Tmin)/2) − Tbase, 0)</span></div>
+</div>
+<div class="cite"><span class="cite-tag">INRAE STICS</span><span class="cite-tag">Nature Sci Reports 2018</span><span class="cite-tag">GDD Wikipedia</span><span class="cite-tag">Frontiers Env Sci 2017</span></div>`;
+}
+
+function buildMoistureResponse(crop, region) {
+  const c = KB.crops[crop];
+  const r = KB.regions[region];
+  const tooWet = KB.soil_moisture.too_wet[r.soil.toLowerCase()] || 88;
+  const status = moisturePct < c.moisture_min_pct ? 'too dry' :
+                 moisturePct > tooWet ? 'waterlogged' :
+                 moisturePct > c.moisture_max_pct ? 'above ideal' : 'ideal';
+  const statusClass = status === 'ideal' ? 'go' : status === 'above ideal' ? 'borderline' : 'wait';
+
+  return `Soil moisture assessment for <strong>${c.en}</strong> sowing (current: <strong>${moisturePct}% field capacity</strong>):<br><br>
+<div class="verdict ${statusClass}">
+  <div class="verdict-icon">${status==='ideal'?'✅':status==='above ideal'?'⚠️':'⛔'}</div>
+  <strong>Current moisture: ${moisturePct}% FC — ${status.toUpperCase()}</strong>
+</div>
+<div class="tbox">
+  <div class="tbox-head">💧 Soil Moisture Thresholds — ${c.en} on ${r.soil}</div>
+  <div class="tbox-row"><span class="tbox-key">Current moisture</span><span class="tbox-val">${moisturePct}% FC</span></div>
+  <div class="tbox-row"><span class="tbox-key">Minimum for germination</span><span class="tbox-val">${c.moisture_min_pct}% FC</span></div>
+  <div class="tbox-row"><span class="tbox-key">Ideal sowing range</span><span class="tbox-val">${c.moisture_min_pct}–${c.moisture_max_pct}% FC</span></div>
+  <div class="tbox-row"><span class="tbox-key">Too-wet threshold (${r.soil})</span><span class="tbox-val">> ${tooWet}% FC → delay ${r.soil.includes('clay')?'3–5':'1–3'} days</span></div>
+  <div class="tbox-row"><span class="tbox-key">Rain risk (48h before sow)</span><span class="tbox-val">> 30mm → compaction risk</span></div>
+  <div class="tbox-row"><span class="tbox-key">Too dry signal</span><span class="tbox-val">< 5mm rain in 14 days → delay</span></div>
+  <div class="tbox-row"><span class="tbox-key">ETP signal</span><span class="tbox-val">ETP > 3mm/day → conditions favourable</span></div>
+  ${moisturePct > 85 ? `<div class="tbox-row"><span class="tbox-key">High humidity risk</span><span class="tbox-val">RH > 85% + T < 10°C → Pythium / Fusarium risk at sowing</span></div>` : ''}
+</div>
+<div class="cite"><span class="cite-tag">ERA5-Land swvl1–swvl4</span><span class="cite-tag">ISRIC SoilGrids</span><span class="cite-tag">FAO AquaCrop</span><span class="cite-tag">INRAE GISSOL</span></div>`;
+}
+
+function buildVernResponse(crop) {
+  const c = KB.crops[crop];
+  if (!c.vern_days) {
+    return `<strong>${c.en}</strong> is a spring crop — <strong>no vernalisation requirement</strong>. Development is driven entirely by GDD accumulation from sowing.<br><br>
+${c.photoperiod_note ? `<div class="tbox"><div class="tbox-head">☀️ Photoperiod Note</div><div class="tbox-row"><span class="tbox-key">Photoperiod sensitivity</span><span class="tbox-val">Low / insensitive</span></div><div class="tbox-row"><span class="tbox-key">Development driver</span><span class="tbox-val">Thermal time (GDD) only</span></div></div>` : ''}
+<div class="cite"><span class="cite-tag">INRAE STICS</span><span class="cite-tag">Frontiers Env Sci 2017</span></div>`;
+  }
+  const r = KB.regions[activeRegion];
+  const currentVernDays = 38; // simulated for March 10
+  const pct = Math.min(Math.round((currentVernDays / c.vern_days) * 100), 100);
+  const status = pct >= 100 ? 'complete' : pct > 70 ? 'nearly complete' : 'in progress';
+
+  return `Vernalisation status for <strong>${c.en}</strong> in <em>${r.name}</em>:<br><br>
+<div class="verdict ${pct>=100?'go':pct>70?'borderline':'wait'}">
+  <div class="verdict-icon">${pct>=100?'✅':pct>70?'⚠️':'⏳'}</div>
+  <strong>Vernalisation ${status} — ~${currentVernDays} of ${c.vern_days} days accumulated (${pct}%)</strong>
+</div>
+<div class="tbox">
+  <div class="tbox-head">❄️ Vernalisation Requirements — ${c.en}</div>
+  <div class="tbox-row"><span class="tbox-key">Required cold days</span><span class="tbox-val">${c.vern_days} days at ${c.vern_temp_range}</span></div>
+  <div class="tbox-row"><span class="tbox-key">Optimal temp. range</span><span class="tbox-val">${c.vern_temp_range}</span></div>
+  <div class="tbox-row"><span class="tbox-key">Accumulation method</span><span class="tbox-val">+1 day if 0°C ≤ Tmean ≤ 10°C; 0 otherwise</span></div>
+  <div class="tbox-row"><span class="tbox-key">Saturation (full vern.)</span><span class="tbox-val">~${c.vern_days} days (variety-dependent)</span></div>
+  ${c.vern_note ? `<div class="tbox-row"><span class="tbox-key">Critical note</span><span class="tbox-val">${c.vern_note}</span></div>` : ''}
+  <div class="tbox-row"><span class="tbox-key">Risk if sowing too late</span><span class="tbox-val">Insufficient cold before spring → no bolting / heading</span></div>
+</div>
+<div class="cite"><span class="cite-tag">Nature Sci Reports 2024</span><span class="cite-tag">Frontiers Env Sci 2017</span><span class="cite-tag">BBCH colza phenol. model</span></div>`;
+}
+
+function buildPhotoperiodResponse(crop) {
+  const c = KB.crops[crop];
+  const r = KB.regions[activeRegion];
+  const lat = r.lat;
+  const dl = KB.daylength[lat] || KB.daylength[48.2];
+
+  return `Photoperiod effects on <strong>${c.en}</strong> flowering in <em>${r.name}</em> (lat ${lat}°N):<br><br>
+<div class="tbox">
+  <div class="tbox-head">☀️ Daylength by Month — ${r.name}</div>
+  <div class="tbox-row"><span class="tbox-key">March 1</span><span class="tbox-val">${dl[3]}h ${c.photoperiod_critical_h && dl[3] < c.photoperiod_critical_h ? '⚠️ below critical threshold' : '✓'}</span></div>
+  <div class="tbox-row"><span class="tbox-key">April 1</span><span class="tbox-val">${dl[4]}h ${c.photoperiod_critical_h && dl[4] < c.photoperiod_critical_h ? '⚠️ below critical' : '✓'}</span></div>
+  <div class="tbox-row"><span class="tbox-key">May 1</span><span class="tbox-val">${dl[5]}h ✓</span></div>
+  <div class="tbox-row"><span class="tbox-key">Critical daylength for ${c.en}</span><span class="tbox-val">${c.photoperiod_critical_h ? '> '+c.photoperiod_critical_h+'h' : 'Not applicable'}</span></div>
+</div>
+<div class="tbox" style="margin-top:10px">
+  <div class="tbox-head">🌅 Photoperiod × Development Interaction</div>
+  <div class="tbox-row"><span class="tbox-key">Photoperiod sensitivity</span><span class="tbox-val">${c.photoperiod_note}</span></div>
+  ${c.photoperiod_critical_h ? `<div class="tbox-row"><span class="tbox-key">Effect of short days</span><span class="tbox-val">Each hour below threshold delays heading by 1–3 days</span></div>
+  <div class="tbox-row"><span class="tbox-key">Sensitive growth stage</span><span class="tbox-val">BBCH 30–39 (stem elongation)</span></div>
+  <div class="tbox-row"><span class="tbox-key">Implication for ${r.name}</span><span class="tbox-val">Critical daylength reached ~${c.photoperiod_critical_h===14?'late April':'early April'} at this latitude</span></div>` : '<div class="tbox-row"><span class="tbox-key">Note</span><span class="tbox-val">GDD accumulation is the primary developmental driver</span></div>'}
+</div>
+<div class="cite"><span class="cite-tag">Frontiers Env Sci 2017</span><span class="cite-tag">Nature Sci Reports 2024</span><span class="cite-tag">sunrise-sunset.org API</span></div>`;
+}
+
+function buildCAPResponse() {
+  return `<strong>CAP 2023–2027 deadlines</strong> for your farm:<br><br>
+<div class="tbox">
+  <div class="tbox-head">📅 Regulatory Calendar 2026</div>
+  <div class="tbox-row"><span class="tbox-key">Before 1st spring application</span><span class="tbox-val">Fertilisation plan finalised ⚠️</span></div>
+  <div class="tbox-row"><span class="tbox-key">Apr 15, 2026</span><span class="tbox-val">N1 fertilisation update (78% ✓)</span></div>
+  <div class="tbox-row"><span class="tbox-key">May 1, 2026</span><span class="tbox-val">Phytosanitary register → DDT</span></div>
+  <div class="tbox-row"><span class="tbox-key">May 15, 2026</span><span class="tbox-val">HVE crop protection threshold (55% ⚠️)</span></div>
+  <div class="tbox-row"><span class="tbox-key">Jun 1, 2026</span><span class="tbox-val">Crop diversity declaration (GAEC 7)</span></div>
+  <div class="tbox-row"><span class="tbox-key">Nov 15, 2026</span><span class="tbox-val">Nitrogen closed period begins</span></div>
+</div>
+<div class="tbox" style="margin-top:10px">
+  <div class="tbox-head">📐 GAEC Thresholds — CAP 2023–2027</div>
+  <div class="tbox-row"><span class="tbox-key">GAEC 6 — Soil cover</span><span class="tbox-val">Mandatory Nov–Feb</span></div>
+  <div class="tbox-row"><span class="tbox-key">GAEC 7 — Crop rotation</span><span class="tbox-val">Mandatory every 3 years</span></div>
+  <div class="tbox-row"><span class="tbox-key">GAEC 8 — Non-prod. areas</span><span class="tbox-val">≥ 4% of UAA</span></div>
+  <div class="tbox-row"><span class="tbox-key">Nitrogen closed period</span><span class="tbox-val">Nov 15 – Jan 15</span></div>
+</div>
+<div class="cite"><span class="cite-tag">CAP France 2023–2027</span><span class="cite-tag">Légifrance nitrates 2023</span><span class="cite-tag">GAEC conditionality — EU</span></div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// ROTATION ENGINE FUNCTIONS
+// ══════════════════════════════════════════════════════
+
+function scoreRotation(seq) {
+  let score = 0; const notes = [];
+  const legumes = ['peas','fababeans','soy','alfalfa','clover','vetch','lentils','chickpea'];
+  const brassicas = ['colza','mustard','radish','turnip'];
+  const cereals = ['wheat','barley','maize','triticale','rye','oats'];
+  const spring = ['maize','sunflower','sugar_beet','spring_barley','peas','soy'];
+  const winter = ['wheat','barley','colza','triticale','rye'];
+  const deepRoot = ['sunflower','colza','alfalfa','maize','sugar_beet'];
+
+  const hasLegume = seq.some(c => legumes.includes(c));
+  if (hasLegume) { score+=20; notes.push({pts:'+20',rule:'Legume present ✓'}); }
+  else { score-=10; notes.push({pts:'-10',rule:'No legume in rotation'}); }
+
+  const hasWinter = seq.some(c=>winter.includes(c));
+  const hasSpring = seq.some(c=>spring.includes(c));
+  if (hasWinter && hasSpring) { score+=15; notes.push({pts:'+15',rule:'Winter/spring alternation ✓'}); }
+
+  const brassicaIdxs = seq.map((c,i)=>brassicas.includes(c)?i:-1).filter(i=>i>=0);
+  if (brassicaIdxs.length >= 2 && (brassicaIdxs[1]-brassicaIdxs[0]) >= 3) { score+=15; notes.push({pts:'+15',rule:'Brassicaceae break > 3yr ✓'}); }
+  else if (brassicaIdxs.length >= 2 && (brassicaIdxs[1]-brassicaIdxs[0]) < 3) { score-=15; notes.push({pts:'-15',rule:'Brassicaceae break < 3yr ⚠️'}); }
+
+  const nonCereal = seq.some(c=>!cereals.includes(c));
+  if (nonCereal) { score+=15; notes.push({pts:'+15',rule:'Non-cereal present ✓'}); }
+  else { score-=10; notes.push({pts:'-10',rule:'All cereals — no broadleaf break'}); }
+
+  const hasDeep = seq.some(c=>deepRoot.includes(c));
+  if (hasDeep) { score+=10; notes.push({pts:'+10',rule:'Deep-rooted crop ✓'}); }
+
+  if (new Set(seq).size > 3) { score+=5; notes.push({pts:'+5',rule:'> 3 different crops ✓'}); }
+
+  // Monoculture penalty
+  for (let i=1;i<seq.length;i++) {
+    if (seq[i]===seq[i-1]) { score-=20; notes.push({pts:'-20',rule:`${seq[i]} repeated consecutively ⛔`}); }
+  }
+
+  return { score: Math.max(0, Math.min(100, score)), notes };
+}
+
+function checkIncompatibilities(seq) {
+  const warnings = [];
+  for (let i=1;i<seq.length;i++) {
+    const pair = [seq[i-1], seq[i]];
+    if (ROT.never_consecutive.some(([a,b])=>a===pair[0]&&b===pair[1]))
+      warnings.push({ level:'error', msg:`⛔ ${pair[0]} → ${pair[1]}: Never consecutive (Sclerotinia / nematode risk)` });
+    if (ROT.caution_within_2yr.some(([a,b])=>a===pair[0]&&b===pair[1]))
+      warnings.push({ level:'warn', msg:`⚠️ ${pair[0]} → ${pair[1]}: Caution — shared disease risk` });
+  }
+  // Check break periods
+  const counts = {};
+  seq.forEach((c,i)=>{ if (!counts[c]) counts[c]=[]; counts[c].push(i); });
+  for (const [crop, idxs] of Object.entries(counts)) {
+    if (idxs.length >= 2) {
+      const gap = idxs[1] - idxs[0];
+      const req = ROT.break_years[crop] || 1;
+      if (gap < req) warnings.push({ level:'warn', msg:`⚠️ ${crop}: appears every ${gap} yr — minimum break is ${req} yr` });
+    }
+  }
+  return warnings;
+}
+
+function nextCropSuggestions(lastCrop, region) {
+  const r = ROT.rotations[region] || ROT.rotations.beauce;
+  const matches = [];
+  r.forEach(rot => {
+    const idx = rot.seq.indexOf(lastCrop);
+    if (idx >= 0) {
+      const next = rot.seq[(idx+1) % rot.seq.length];
+      if (!matches.find(m=>m.crop===next))
+        matches.push({ crop:next, label:rot.label, score:rot.score });
+    }
+  });
+  return matches.sort((a,b)=>b.score-a.score);
+}
+
+function buildRotationResponse(region) {
+  const r = KB.regions[region];
+  const rots = ROT.rotations[region] || ROT.rotations.beauce;
+  const best = rots[rots.length-1];
+  const { score, notes } = scoreRotation(best.seq);
+
+  const rotRows = rots.map(rot => {
+    const s = rot.score;
+    const bar = Math.round(s);
+    const col = s>=75?'var(--green)':s>=55?'var(--amber)':'var(--red)';
+    return `<div class="tbox-row" style="flex-direction:column;align-items:flex-start;gap:5px;padding:8px 0">
+      <div style="display:flex;justify-content:space-between;width:100%">
+        <span class="tbox-key">${rot.label}</span>
+        <span class="tbox-val" style="color:${col};font-weight:700">${rot.score}/100</span>
+      </div>
+      <div style="font-size:10px;color:#777">${rot.seq.join(' → ')}</div>
+      <div style="height:4px;background:rgba(0,0,0,.08);border-radius:3px;width:100%;overflow:hidden">
+        <div style="height:100%;width:${bar}%;background:${col};border-radius:3px"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const noteRows = notes.map(n=>`<div class="tbox-row"><span class="tbox-key">${n.rule}</span><span class="tbox-val" style="color:${n.pts.startsWith('+')?'var(--green)':'var(--red)'}">${n.pts} pts</span></div>`).join('');
+
+  return `Rotation analysis for <strong>${r.name}</strong>:<br>
+<div class="tbox">
+  <div class="tbox-head">🔄 Rotation Options — Scored 0–100</div>
+  ${rotRows}
+</div>
+<div class="tbox" style="margin-top:10px">
+  <div class="tbox-head">📊 Score Breakdown — ${best.label} (${best.score}/100)</div>
+  ${noteRows}
+</div>
+<div style="margin-top:10px;font-size:12px;color:#555">
+  <strong>To reach 80+:</strong> Insert a legume every 3–4 years (peas or fababeans after wheat give +30–50 kg N/ha credit to the following crop). Add a cover crop between each main crop for GAEC 6 compliance and +10 pts.
+</div>
+<div class="cite"><span class="cite-tag">INRAE diversity assessment</span><span class="cite-tag">KUHN rotation examples</span><span class="cite-tag">Springer Plant & Soil 2024</span></div>`;
+}
+
+function buildNextCropResponse(lastCrop, region) {
+  const r = KB.regions[region];
+  const suggestions = nextCropSuggestions(lastCrop, region);
+  const incompat = ROT.never_consecutive.filter(([a])=>a===lastCrop).map(([,b])=>b);
+
+  const suggRows = suggestions.length ? suggestions.map(s=>{
+    const nCredit = ['peas','fababeans','soy'].includes(s.crop) ? ` — <strong style="color:var(--green)">+${ROT.n_credit[s.crop]||'30–50'} kg N/ha credit</strong>` : '';
+    return `<div class="tbox-row"><span class="tbox-key">${s.crop}${nCredit}</span><span class="tbox-val" style="color:var(--green)">${s.score}/100 rotation</span></div>`;
+  }).join('') : `<div class="tbox-row"><span class="tbox-key">No specific sequence found</span><span class="tbox-val">Check incompatibility rules</span></div>`;
+
+  const incompatRows = incompat.length ? incompat.map(c=>`<div class="tbox-row"><span class="tbox-key">❌ ${c}</span><span class="tbox-val" style="color:var(--red)">Never follow ${lastCrop}</span></div>`).join('') : `<div class="tbox-row"><span class="tbox-key">No absolute exclusions</span><span class="tbox-val" style="color:var(--green)">✓ All options available</span></div>`;
+
+  // Cover crop suggestion
+  const ccSlot = lastCrop==='wheat'?'after_wheat_harvest':lastCrop==='colza'?'after_colza_harvest':lastCrop==='maize'?'after_maize_harvest':'after_wheat_harvest';
+  const ccMix = ROT.cover_mixes[ccSlot];
+
+  return `Next crop recommendations after <strong>${lastCrop}</strong> in <em>${r.name}</em>:<br>
+<div class="tbox">
+  <div class="tbox-head">✅ Recommended Next Crops</div>
+  ${suggRows}
+</div>
+<div class="tbox" style="margin-top:10px">
+  <div class="tbox-head">🚫 Incompatibility Checks</div>
+  ${incompatRows}
+</div>
+<div class="tbox" style="margin-top:10px">
+  <div class="tbox-head">🌿 Cover Crop Bridge (between harvest and next sowing)</div>
+  <div class="tbox-row"><span class="tbox-key">Recommended mix</span><span class="tbox-val">${ccMix}</span></div>
+  <div class="tbox-row"><span class="tbox-key">GAEC 6</span><span class="tbox-val">Satisfies Nov–Feb soil cover obligation</span></div>
+  <div class="tbox-row"><span class="tbox-key">Terminate</span><span class="tbox-val">2–4 weeks before next sowing (N immobilisation risk)</span></div>
+</div>
+<div class="cite"><span class="cite-tag">INRAE rotation guidance</span><span class="cite-tag">Nature Comms 2024 cover crop meta-analysis</span><span class="cite-tag">Arvalis</span></div>`;
+}
+
+function buildCoverCropResponse() {
+  const r = KB.regions[activeRegion];
+  const ccRows = Object.entries(ROT.cover_crops).map(([name, cc])=>`
+    <div class="tbox-row" style="flex-direction:column;align-items:flex-start;gap:3px;padding:7px 0">
+      <div style="display:flex;justify-content:space-between;width:100%">
+        <span class="tbox-key" style="font-weight:600;color:var(--forest)">${name.replace('_',' ')}</span>
+        <span class="tbox-val" style="color:${cc.n_fix?'var(--green)':'var(--blue-grey)'}">${cc.fn}</span>
+      </div>
+      <div style="font-size:10px;color:#777">Sow: ${cc.sow} · Destroy: ${cc.kill} · Biomass: ${cc.biomass}${cc.n_kg?` · N fixed: ${cc.n_kg} kg/ha`:''}</div>
+    </div>`).join('');
+
+  const mixRows = Object.entries(ROT.cover_mixes).map(([slot,mix])=>`<div class="tbox-row"><span class="tbox-key">${slot.replace(/_/g,' ')}</span><span class="tbox-val">${mix}</span></div>`).join('');
+
+  return `Cover crop guide for <em>${r.name}</em>:<br>
+<div class="tbox">
+  <div class="tbox-head">🌿 Cover Crop Species — Functions & Timing</div>
+  ${ccRows}
+</div>
+<div class="tbox" style="margin-top:10px">
+  <div class="tbox-head">🎯 Recommended Mixes by Slot</div>
+  ${mixRows}
+  <div class="tbox-row"><span class="tbox-key">Optimal combination</span><span class="tbox-val">Legume + non-legume biculture, terminated 25 days before next crop (Nature Comms 2024)</span></div>
+</div>
+<div class="cite"><span class="cite-tag">Nature Comms 2024 meta-analysis</span><span class="cite-tag">Arvalis cover crops</span><span class="cite-tag">Terres Inovia</span><span class="cite-tag">USDA SARE</span></div>`;
+}
+
+function buildNoTillResponse() {
+  const steps = ROT.notill_plan.map((s,i)=>`
+    <div style="display:flex;gap:12px;margin-bottom:12px">
+      <div style="flex-shrink:0;width:70px;text-align:center">
+        <div style="background:var(--forest);color:var(--gold-light);font-size:9px;font-weight:700;padding:4px 6px;border-radius:4px;line-height:1.3">${s.yr}</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px;color:var(--forest);margin-bottom:5px">${s.title}</div>
+        ${s.actions.map(a=>`<div style="font-size:11.5px;color:#444;padding:2px 0;display:flex;gap:6px"><span style="color:var(--sage);flex-shrink:0">□</span>${a}</div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  return `5-year no-till transition roadmap:<br>
+<div class="tbox">
+  <div class="tbox-head">🚜 No-Till / Direct Seeding — Year-by-Year Plan</div>
+  ${steps}
+</div>
+<div class="tbox" style="margin-top:10px">
+  <div class="tbox-head">⚠️ Critical Warnings</div>
+  <div class="tbox-row"><span class="tbox-key">Slug pressure</span><span class="tbox-val">Highest risk Years 1–2. Monitor: > 4 slugs/trap/night → pellets</span></div>
+  <div class="tbox-row"><span class="tbox-key">Rye cover crop</span><span class="tbox-val">Does NOT frost-kill — must actively destroy Mar–Apr or allelopathy risk</span></div>
+  <div class="tbox-row"><span class="tbox-key">Year 1 yield loss</span><span class="tbox-val">5–15% reduction is normal — do not abandon the system</span></div>
+  <div class="tbox-row"><span class="tbox-key">HVE certification</span><span class="tbox-val">Apply at Year 4–5 when OM + biodiversity data available</span></div>
+</div>
+<div class="cite"><span class="cite-tag">INRAE conservation agriculture</span><span class="cite-tag">South Pole / Biospheres France case study</span><span class="cite-tag">HVE: agriculture.gouv.fr</span></div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// ROUTING
+// ══════════════════════════════════════════════════════
+function routeResponse(text) {
+  const t = text.toLowerCase();
+
+  // — ROTATION ENGINE —
+  if (t.match(/rotation.*score|score.*rotation|rate.*rotation|how.*good.*rotation|rotation.*rate/))
+    return buildRotationResponse(activeRegion);
+  if (t.match(/after (wheat|colza|rapeseed|maize|barley|sunflower|sugar.?beet|peas|fababean)|what.*(plant|grow|sow).*(after|follow|next)|next crop|follow.*(wheat|colza|maize|barley)/)) {
+    const cropMap = {wheat:'wheat',colza:'colza',rapeseed:'colza',maize:'maize',barley:'barley',sunflower:'sunflower','sugar beet':'sugar_beet','sugar_beet':'sugar_beet',peas:'peas',fababean:'fababeans'};
+    const found = Object.keys(cropMap).find(k=>t.includes(k));
+    return buildNextCropResponse(found?cropMap[found]:activeCrop, activeRegion);
+  }
+  if (t.match(/cover crop|coverc|catch crop|interc|vetch|phacelia|buckwheat|winter rye|crimson clover|radish.*cover|cover.*species|cover.*mix/))
+    return buildCoverCropResponse();
+  if (t.match(/no.till|notill|direct seed|direct.sow|conservation till|zero till|regenerat|no-till transition|agroforest|silvoarab|intercrop/))
+    return buildNoTillResponse();
+  if (t.match(/rotation|rotate|break period|monoculture|incompatib|sclerotinia.*break|nematode|colza.*colza|brassica.*break/))
+    return buildRotationResponse(activeRegion);
+
+  // — SOWING ENGINE —
+  if (t.match(/should.*(sow|plant)|sow.*now|all.*gate|three.*gate|gate.*open/))
+    return buildSowingResponse(activeCrop, activeRegion);
+  if (t.match(/gdd|growing degree|stage|bbch|thermal time|cycle/))
+    return buildGDDResponse(activeCrop);
+  if (t.match(/moisture|soil.*wet|waterlog|field cap|humidity|wet.*sow|dry.*sow/))
+    return buildMoistureResponse(activeCrop, activeRegion);
+  if (t.match(/vernalis|cold|winter.*require|vernal/))
+    return buildVernResponse(activeCrop);
+  if (t.match(/photoperiod|daylength|day.*length|heading.*light|sunlight|long.*day/))
+    return buildPhotoperiodResponse(activeCrop);
+  if (t.match(/cap|deadline|gaec|compliance|nitrate|obligation|bcae/))
+    return buildCAPResponse();
+  if (t.match(/rapeseed|colza|sclerotinia/))
+    return buildSowingResponse('colza', activeRegion);
+  if (t.match(/sunflower/))
+    return buildSowingResponse('sunflower', activeRegion);
+  if (t.match(/maize|corn/))
+    return buildSowingResponse('maize', activeRegion);
+  if (t.match(/barley/))
+    return buildSowingResponse('barley', activeRegion);
+  if (t.match(/wheat/))
+    return buildSowingResponse('wheat', activeRegion);
+
+  const c = KB.crops[activeCrop];
+  return `Running three-gate check for <strong>${c.en}</strong> with current conditions (soil ${soilTemp}°C, ${moisturePct}% FC):<br><br>` + buildSowingResponse(activeCrop, activeRegion);
+}
+
+// ══════════════════════════════════════════════════════
+// UI FUNCTIONS
+// ══════════════════════════════════════════════════════
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,110)+'px'; }
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }
+function qs(btn) { document.getElementById('inp').value=btn.textContent.replace(/^[^\s]+\s/,'').trim(); send(); }
+
+function send() {
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  addMsg('user', text);
+  inp.value = ''; inp.style.height = 'auto';
+  const typing = addTyping();
+  setTimeout(() => {
+    typing.remove();
+    addMsg('ai', routeResponse(text));
+  }, 1100 + Math.random() * 600);
+}
+
+function addMsg(role, html) {
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = `msg ${role}`;
+  d.innerHTML = `<div class="av ${role}">${role==='ai'?'FA':'You'}</div><div class="bubble">${html}</div>`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addTyping() {
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'typing-wrap';
+  d.innerHTML = `<div class="av ai">FA</div><div class="typing-bubble"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  return d;
+}
+
+function selectPill(el, crop) {
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  setCropActive(crop);
+}
+
+function setCrop(el, crop) {
+  document.querySelectorAll('.crop-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  setCropActive(crop);
+}
+
+function setCropActive(crop) {
+  activeCrop = crop;
+  updateSidebar();
+}
+
+function onRegionChange() {
+  activeRegion = document.getElementById('regionSel').value;
+  const r = KB.regions[activeRegion];
+  document.getElementById('farmDetail').innerHTML =
+    `${r.name} · ${r.soil}<br><em style="font-size:10px;color:var(--mist)">${r.micro}</em>`;
+  updateSidebar();
+}
+
+function onConditionChange() {
+  soilTemp = parseInt(document.getElementById('soilTempSel').value);
+  moisturePct = parseInt(document.getElementById('moistureSel').value);
+  updateSidebar();
+}
+
+// Init
+updateSidebar();
+</script>
+</body>
+</html>
